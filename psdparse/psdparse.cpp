@@ -528,7 +528,7 @@ void parseLayerExtraData(IteratorBase &r, LayerExtraData &ex, bool psb) {
     if (s > 0) ex.blendRaw = r.cloneRange(0, (int)s);  // 生バイトを保持 (再構築用)
     SubBlock blk(r, (int)s);
     if (s > 0) parseLayerBlendingRange(blk.reader(), ex.layerBlendingRange);
-    else       std::memset(&ex.layerBlendingRange, 0, sizeof(LayerBlendingRange));
+    else       ex.layerBlendingRange = LayerBlendingRange{};
   }
   // layer name (pascal string padded to 4-byte boundary including length byte)
   {

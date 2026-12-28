@@ -80,3 +80,24 @@ def test_created_file_valid_for_psd_tools(tmp_path):
     pt.composite()
     assert pt.size == (48, 32)
     assert "solid" in [l.name for l in pt.descendants()]
+
+
+def test_reload_replaces_layers(tmp_path):
+    src = psdparse.PSDFile()
+    src.create_blank(2, 1)
+    pixels = _bgra(2, 1, 12, 34, 56)
+    src.add_layer("sample", 0, 0, pixels, 2, 1)
+    path = tmp_path / "sample.psd"
+    assert src.save(str(path))
+
+    p = psdparse.PSDFile()
+    assert p.load_bytes(path.read_bytes())
+    assert len(p.layers) == 1
+    assert p.load_streamed(str(path))
+    assert len(p.layers) == 1
+    assert p.load(str(path))
+    assert len(p.layers) == 1
+    assert p.layer_image(0, "image") == pixels
+    assert not p.load_bytes(b"")
+    assert not p.is_loaded
+    assert len(p.layers) == 0
