@@ -136,3 +136,21 @@ def test_artboard(sample_mask_psd, tmp_path):
     assert a["preset_name"] == "iPhone"
     assert a["background_type"] == 4
     assert a["color"] == (255.0, 128.0, 0.0)
+
+
+def test_reload_discards_document_resources():
+    # ResolutionInfo (300 dpi) and one grid guide.
+    dpi = struct.pack(">IHHIHH", 300 << 16, 1, 1, 300 << 16, 1, 1)
+    guide = struct.pack(">IIIIIB", 1, 32, 32, 1, 64, 0)
+    res = (b"8BIM" + struct.pack(">H2xI", 1005, len(dpi)) + dpi
+           + b"8BIM" + struct.pack(">H2xI", 1032, len(guide)) + guide + b"\0")
+    p = psdparse.PSDFile()
+    assert p.load_bytes(_psd(resources=res))
+    assert p.header.hres == 300
+    assert len(p.guides["guides"]) == 1
+
+    assert not p.load_bytes(b"")
+    assert p.image_resource_ids == []
+    assert p.guides is None
+    assert p.load_bytes(_psd())
+    assert (p.header.hres, p.header.vres) == (72, 72)

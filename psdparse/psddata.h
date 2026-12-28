@@ -496,10 +496,10 @@ namespace psd {
 
     bool isEnabled;
     int version = 0;       // 6 (バイナリ) / 7・8 (descriptor。同じ項目へ写してある)
-    int boundingLeft;
-    int boundingTop;
-    int boundingRight;
-    int boundingBottom;
+    int boundingLeft = 0;
+    int boundingTop = 0;
+    int boundingRight = 0;
+    int boundingBottom = 0;
     u16str groupName;
     std::vector<SliceItem> slices;
   };
@@ -515,8 +515,8 @@ namespace psd {
     GridGuideResource() : isEnabled(false) {}
     
     bool isEnabled;
-    int horizontalGrid;
-    int verticalGrid;
+    int horizontalGrid = 0;
+    int verticalGrid = 0;
     std::vector<GuideItem> guides;
   };
 
@@ -868,6 +868,26 @@ namespace psd {
 
 		// 保持データの消去
 		virtual void clearData() {
+			// 読み込み元を解放する前に、前の文書を参照するレイヤとリソースを破棄する。
+			layerList.clear();
+			imageResourceList.clear();
+			header = Header{};
+			colorModeSize = 0;
+			mergedAlpha = false;
+			layersDirty = false;
+			globalLayerMaskInfo = GlobalLayerMaskInfo{};
+
+			slice = SliceResource{};
+			gridGuide = GridGuideResource{};
+			colorTable = ColorTable{};
+			layerComps.clear();
+			lastAppliedCompId = -1;
+			savedPaths.clear();
+			linkedFiles.clear();
+			patterns.clear();
+			alphaChannels.clear();
+			annotations.clear();
+
 			delete colorModeIterator; colorModeIterator = 0;
 			delete channelImageData; channelImageData = 0;
 			delete globalLayerMaskInfoRaw; globalLayerMaskInfoRaw = 0;
@@ -919,7 +939,7 @@ namespace psd {
 		// ---------------------------------------
 
 		// ヘッダ情報
-		Header header;
+		Header header{};
 
 		// カラーモード情報
 		int colorModeSize;
@@ -997,7 +1017,7 @@ namespace psd {
     std::vector<PatternInfo> patterns;       // 文書のパターン ('Patt' / 'Pat2' / 'Pat3')
     std::vector<AlphaChannelInfo> alphaChannels; // 色チャンネルの後ろの余分なチャンネル
     std::vector<AnnotationInfo> annotations;     // 注釈 ('Anno')
-    int lastAppliedCompId;             // 最終適用カンプ
+    int lastAppliedCompId = -1;             // 最終適用カンプ
 
   protected:
     bool processParsed();
